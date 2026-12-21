@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Error')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="page">
+<section class="card narrow">
+    <th:block th:switch="${status}">
+      <th:block th:case="403"><h1>Access denied</h1><p>This page does not exist for you, or you don't have permission to open it.</p></th:block>
+      <th:block th:case="404"><h1>Page not found</h1><p>Check the address and try again.</p></th:block>
+      <th:block th:case="*"><h1>Something went wrong</h1><p>The request could not be completed. Go back and try again.</p></th:block>
+    </th:block>
+    <p><a th:href="@{/}">Go to the start page</a></p>
+  </section>
+</main>
+</body>
+</html>

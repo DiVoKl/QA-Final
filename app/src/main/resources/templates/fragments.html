@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · Campus Help Desk'">Campus Help Desk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="header" class="top">
+  <div class="top-inner">
+    <a class="brand" th:href="@{/}">Campus Help Desk</a>
+    <nav th:if="${me != null}" aria-label="Main">
+      <th:block th:if="${me.role().name() == 'REPORTER'}">
+        <a th:href="@{/tickets}">My Tickets</a>
+        <a th:href="@{/tickets/new}">New Ticket</a>
+        <a th:href="@{/notifications}" id="notifications-link" th:data-poll="@{/notifications/poll}">Notifications
+          <span id="unread" class="count" th:hidden="${unread == 0}" th:text="${unread}">0</span></a>
+      </th:block>
+      <a th:if="${me.role().name() == 'AGENT'}" th:href="@{/agent/tickets}">Assigned Tickets</a>
+      <th:block th:if="${me.role().name() == 'MANAGER'}">
+        <a th:href="@{/manager/tickets}">All Tickets</a>
+        <a th:href="@{/manager/agents}">Agents</a>
+        <a th:href="@{/manager/reports}">Reports</a>
+      </th:block>
+    </nav>
+    <form th:if="${me != null}" class="who" th:action="@{/logout}" method="post">
+      <span th:text="${me.displayName()}">User</span>
+      <button class="link-button" type="submit">Log out</button>
+    </form>
+  </div>
+</header>
+
+<div th:fragment="messages" class="messages">
+  <p th:if="${success}" class="message ok" role="status" th:text="${success}"></p>
+  <p th:if="${problem}" class="message bad" role="alert" th:text="${problem}"></p>
+</div>
+
+<span th:fragment="status(value)" class="pill" th:classappend="${'status-' + value.name()}" th:text="${value.label}">New</span>
+
+<span th:fragment="priority(value)" class="priority" th:classappend="${'priority-' + value.name()}" th:text="${value.label}">Normal</span>
+
+<p th:fragment="empty" class="empty">No tickets to show.</p>
+
+</body>
+</html>

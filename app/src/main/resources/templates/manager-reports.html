@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Reports')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="page">
+<h1>Reports</h1>
+  <section class="card">
+    <h2>Average resolution time</h2>
+    <p class="figure" th:text="${@formats.duration(report.averageResolution())}">N/A</p>
+    <p class="help">From creation to the latest resolution, for tickets that are now Resolved or Closed.</p>
+  </section>
+  <div class="halves">
+    <section class="card">
+      <h2>Tickets by status</h2>
+      <table>
+        <tbody><tr th:each="row : ${report.byStatus()}"><td th:text="${row.key.label}"></td><td class="number" th:text="${row.value}"></td></tr></tbody>
+        <tfoot><tr><th>Total</th><td class="number" th:text="${report.total()}"></td></tr></tfoot>
+      </table>
+    </section>
+    <section class="card">
+      <h2>Tickets by category</h2>
+      <table>
+        <tbody><tr th:each="row : ${report.byCategory()}"><td th:text="${row.key.label}"></td><td class="number" th:text="${row.value}"></td></tr></tbody>
+        <tfoot><tr><th>Total</th><td class="number" th:text="${report.total()}"></td></tr></tfoot>
+      </table>
+    </section>
+  </div>
+</main>
+</body>
+</html>

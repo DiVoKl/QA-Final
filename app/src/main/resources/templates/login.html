@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Log in')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="page">
+<section class="card narrow">
+    <h1>Log in</h1>
+    <p th:if="${param.error}" class="message bad" role="alert">Invalid email or password.</p>
+    <p th:if="${param.expired}" class="message info" role="status">Your session has ended. Please log in again.</p>
+    <p th:if="${param.loggedout}" class="message ok" role="status">You are logged out.</p>
+    <form th:action="@{/login}" method="post" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" autofocus>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password">
+      <button type="submit">Log in</button>
+    </form>
+    <div class="demo" th:unless="${demoAccounts.isEmpty()}">
+      <h2>Demo accounts</h2>
+      <div class="demo-buttons">
+        <form th:each="account : ${demoAccounts}" th:action="@{/login}" method="post">
+          <input type="hidden" name="email" th:value="${account.email}">
+          <input type="hidden" name="password" th:value="${demoPassword}">
+          <button type="submit" class="secondary" th:text="${account.active ? account.name : account.name + ' (inactive)'}">Reporter 1</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

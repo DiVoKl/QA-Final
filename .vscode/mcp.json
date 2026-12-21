@@ -1,0 +1,13 @@
+{
+  "inputs": [
+    { "type": "promptString", "id": "qase-token", "description": "Qase API token", "password": true }
+  ],
+  "servers": {
+    "qase": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@qase/mcp-server"],
+      "env": { "QASE_API_TOKEN": "${input:qase-token}" }
+    }
+  }
+}

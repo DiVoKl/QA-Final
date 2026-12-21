@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Assigned Tickets')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="page">
+<h1>Assigned Tickets</h1>
+  <section class="card">
+    <form class="filters" method="get" th:action="@{/agent/tickets}">
+      <label>Status
+        <select name="status">
+          <option value="">All statuses</option>
+          <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}" th:selected="${s == selectedStatus}"></option>
+        </select>
+      </label>
+      <label>Sort by
+        <select name="sort">
+          <option value="priority">Priority</option>
+          <option value="created" th:selected="${sortByDate}">Newest first</option>
+        </select>
+      </label>
+      <button type="submit" class="secondary">Apply</button>
+      <a th:href="@{/agent/tickets}">Clear</a>
+    </form>
+    <div class="table-wrap" th:unless="${tickets.isEmpty()}">
+      <table>
+        <thead><tr><th>Ticket</th><th>Description</th><th>Category</th><th>Status</th><th>Priority</th><th>Created</th></tr></thead>
+        <tbody>
+          <tr th:each="t : ${tickets}">
+            <td><a th:href="@{/tickets/{id}(id=${t.id})}" th:text="${'#' + t.id}">#1</a></td>
+            <td class="wide"><a class="plain" th:href="@{/tickets/{id}(id=${t.id})}" th:text="${#strings.abbreviate(t.description, 70)}"></a></td>
+            <td th:text="${t.category.label}"></td>
+            <td><span th:replace="~{fragments :: status(${t.status})}"></span></td>
+            <td><span th:replace="~{fragments :: priority(${t.priority})}"></span></td>
+            <td class="when" th:text="${@formats.dateTime(t.createdAt)}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <th:block th:if="${tickets.isEmpty()}"><p th:replace="~{fragments :: empty}"></p></th:block>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('New Ticket')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="page">
+<h1>New Ticket</h1>
+  <section class="card medium">
+    <form th:action="@{/tickets}" method="post" enctype="multipart/form-data" novalidate>
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">Select a category</option>
+        <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}" th:selected="${c.name() == category}"></option>
+      </select>
+      <p class="field-error" role="alert" th:if="${errors.containsKey('category')}" th:text="${errors.get('category')}"></p>
+
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="7" aria-describedby="description-help" th:text="${description}"></textarea>
+      <p class="help" id="description-help">10 to 1,000 characters.</p>
+      <p class="field-error" role="alert" th:if="${errors.containsKey('description')}" th:text="${errors.get('description')}"></p>
+
+      <label for="attachment">Attachment (optional)</label>
+      <input id="attachment" name="attachment" type="file" multiple aria-describedby="attachment-help">
+      <p class="help" id="attachment-help">One PDF, PNG or JPG file, up to 10 MB.</p>
+      <p class="field-error" role="alert" th:if="${errors.containsKey('attachment')}" th:text="${errors.get('attachment')}"></p>
+      <p class="help" th:unless="${errors.isEmpty()}">If you attached a file, choose it again before sending.</p>
+
+      <button type="submit">Create ticket</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

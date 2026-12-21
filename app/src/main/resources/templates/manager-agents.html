@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Agents')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="page">
+<h1>Agents</h1>
+  <div th:replace="~{fragments :: messages}"></div>
+  <section class="card medium">
+    <article class="notification" th:each="a : ${agents}">
+      <div>
+        <p><strong th:text="${a.name}"></strong> <span class="pill" th:classappend="${a.active} ? 'status-RESOLVED' : 'status-CLOSED'" th:text="${a.active} ? 'Active' : 'Inactive'"></span></p>
+        <p class="meta" th:text="${a.email}"></p>
+      </div>
+      <form th:if="${a.active}" th:action="@{/manager/agents/{id}/deactivate(id=${a.id})}" method="post">
+        <button type="submit" class="secondary">Deactivate</button>
+      </form>
+      <form th:unless="${a.active}" th:action="@{/manager/agents/{id}/activate(id=${a.id})}" method="post">
+        <button type="submit">Activate</button>
+      </form>
+    </article>
+  </section>
+</main>
+</body>
+</html>

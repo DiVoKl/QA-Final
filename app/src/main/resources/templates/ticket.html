@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ticket')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="page">
+<div th:replace="~{fragments :: messages}"></div>
+  <th:block th:with="t=${details.ticket()}">
+  <div class="heading">
+    <h1 th:text="${'Ticket #' + t.id}">Ticket #1</h1>
+    <span th:replace="~{fragments :: status(${t.status})}"></span>
+  </div>
+  <div class="columns">
+    <div>
+      <section class="card">
+        <h2>Description</h2>
+        <p class="text" th:text="${t.description}"></p>
+        <p class="file" th:if="${details.attachment() != null}">
+          <span th:text="${details.attachment().fileName}">photo.png</span>
+          <span class="help" th:text="${@formats.size(details.attachment().sizeInBytes)}"></span>
+          <a th:href="@{/tickets/{id}/attachment(id=${t.id})}">Download</a>
+        </p>
+      </section>
+
+      <section class="card" th:unless="${details.solutions().isEmpty()}">
+        <h2>Solution</h2>
+        <article class="entry" th:each="s : ${details.solutions()}">
+          <p class="meta"><strong th:text="${s.agent.name}"></strong> <span th:text="${@formats.dateTime(s.createdAt)}"></span></p>
+          <p class="text" th:text="${s.text}"></p>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2>Comments</h2>
+        <p class="help" th:if="${details.comments().isEmpty()}">No comments yet.</p>
+        <article class="entry" th:each="c : ${details.comments()}">
+          <p class="meta"><strong th:text="${c.author.name}"></strong> <span th:text="${@formats.dateTime(c.createdAt)}"></span></p>
+          <p class="text" th:text="${c.text}"></p>
+        </article>
+        <form th:if="${details.canComment()}" th:action="@{/tickets/{id}/comments(id=${t.id})}" method="post">
+          <label for="comment">Add a comment</label>
+          <textarea id="comment" name="text" rows="3"></textarea>
+          <button type="submit" class="secondary">Add comment</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Status history</h2>
+        <p class="help" th:if="${details.history().isEmpty()}">The status has not changed yet.</p>
+        <div class="table-wrap" th:unless="${details.history().isEmpty()}">
+          <table>
+            <thead><tr><th>Change</th><th>By</th><th>Date and time</th></tr></thead>
+            <tbody>
+              <tr th:each="h : ${details.history()}">
+                <td th:text="${h.oldStatus.label + ' → ' + h.newStatus.label}"></td>
+                <td th:text="${h.actor.name}"></td>
+                <td class="when" th:text="${@formats.dateTime(h.changedAt)}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="card">
+        <h2>Details</h2>
+        <dl>
+          <dt>Category</dt><dd th:text="${t.category.label}"></dd>
+          <dt>Priority</dt><dd><span th:replace="~{fragments :: priority(${t.priority})}"></span></dd>
+          <dt>Reporter</dt><dd th:text="${t.owner.name}"></dd>
+          <dt>Agent</dt><dd th:text="${t.agent != null ? t.agent.name : 'Not assigned'}"></dd>
+          <dt>Created</dt><dd th:text="${@formats.dateTime(t.createdAt)}"></dd>
+        </dl>
+      </section>
+
+      <section class="card" th:if="${details.canClose() or details.canReopen() or details.canStart() or details.canResolve() or details.canSetPriority()}">
+        <h2>Actions</h2>
+        <form th:if="${details.canClose()}" th:action="@{/tickets/{id}/close(id=${t.id})}" method="post">
+          <button type="submit">Close ticket</button>
+        </form>
+        <form th:if="${details.canReopen()}" th:action="@{/tickets/{id}/reopen(id=${t.id})}" method="post">
+          <button type="submit" class="secondary">Reopen ticket</button>
+        </form>
+        <form th:if="${details.canStart()}" th:action="@{/agent/tickets/{id}/start(id=${t.id})}" method="post">
+          <button type="submit">Start work</button>
+        </form>
+        <form th:if="${details.canResolve()}" th:action="@{/agent/tickets/{id}/resolve(id=${t.id})}" method="post">
+          <label for="solution">Solution</label>
+          <textarea id="solution" name="solution" rows="4"></textarea>
+          <button type="submit">Mark as resolved</button>
+        </form>
+        <form th:if="${details.canAssign()}" th:action="@{/manager/tickets/{id}/assign(id=${t.id})}" method="post">
+          <label for="assign-agent">Agent</label>
+          <select id="assign-agent" name="agent">
+            <option value="">Select an agent</option>
+            <option th:each="a : ${details.availableAgents()}" th:value="${a.id}" th:text="${a.name}"></option>
+          </select>
+          <button type="submit">Assign</button>
+        </form>
+        <form th:if="${details.canReassign()}" th:action="@{/manager/tickets/{id}/reassign(id=${t.id})}" method="post">
+          <label for="reassign-agent">New agent</label>
+          <select id="reassign-agent" name="agent">
+            <option value="">Select an agent</option>
+            <option th:each="a : ${details.availableAgents()}" th:value="${a.id}" th:text="${a.name}"></option>
+          </select>
+          <button type="submit">Reassign</button>
+        </form>
+        <form th:if="${details.canSetPriority()}" th:action="@{/manager/tickets/{id}/priority(id=${t.id})}" method="post">
+          <label for="priority">Priority</label>
+          <select id="priority" name="priority">
+            <option th:each="p : ${priorities}" th:value="${p.name()}" th:text="${p.label}" th:selected="${p == t.priority}"></option>
+          </select>
+          <button type="submit" class="secondary">Set priority</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+  </th:block>
+</main>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Notifications')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="page">
+<h1>Notifications</h1>
+  <section class="card">
+    <p class="empty" th:if="${notifications.isEmpty()}">You have no notifications.</p>
+    <article class="notification" th:each="n : ${notifications}" th:classappend="${n.opened} ? '' : 'unread'">
+      <div>
+        <p><strong th:text="${'Ticket #' + n.ticket.id}"></strong> is now <span th:replace="~{fragments :: status(${n.newStatus})}"></span></p>
+        <p class="meta"><span th:text="${n.opened} ? 'Read' : 'Unread'"></span> · <span th:text="${@formats.dateTime(n.createdAt)}"></span></p>
+      </div>
+      <form th:action="@{/notifications/{id}/open(id=${n.id})}" method="post">
+        <button type="submit" class="secondary">Open</button>
+      </form>
+    </article>
+  </section>
+</main>
+</body>
+</html>
