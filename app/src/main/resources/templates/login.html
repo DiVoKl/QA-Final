@@ -7,6 +7,7 @@
 <section class="card narrow">
     <h1>Log in</h1>
     <p th:if="${param.error}" class="message bad" role="alert">Invalid email or password.</p>
+    <p th:if="${param.inactive}" class="message bad" role="alert">This account is inactive.</p>
     <p th:if="${param.expired}" class="message info" role="status">Your session has ended. Please log in again.</p>
     <p th:if="${param.loggedout}" class="message ok" role="status">You are logged out.</p>
     <form th:action="@{/login}" method="post" novalidate>

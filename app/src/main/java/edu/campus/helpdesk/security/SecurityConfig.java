@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -42,7 +43,8 @@ public class SecurityConfig {
                 .loginPage("/login")
                 .usernameParameter("email")
                 .successHandler(startSession(clock))
-                .failureUrl("/login?error"))
+                .failureHandler((request, response, refused) -> response.sendRedirect(request.getContextPath()
+                        + (refused instanceof DisabledException ? "/login?inactive" : "/login?error"))))
             .logout(logout -> logout.logoutSuccessUrl("/login?loggedout"))
             .exceptionHandling(errors -> errors.accessDeniedHandler(denyOrAskToLogIn()))
             .addFilterBefore(new SessionGuardFilter(users, properties, clock), AuthorizationFilter.class);
