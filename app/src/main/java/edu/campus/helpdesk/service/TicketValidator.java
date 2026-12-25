@@ -49,7 +49,7 @@ public class TicketValidator {
             return Optional.of("Only one attachment is allowed.");
         }
         for (UploadedFile file : files) {
-            if (file.content().length > MAX_FILE_BYTES) {
+            if (file.content().length >= MAX_FILE_BYTES) {
                 return Optional.of("The attachment must not exceed 10,000,000 bytes (10 MB).");
             }
             if (FileType.of(file.name(), file.content()).isEmpty()) {
