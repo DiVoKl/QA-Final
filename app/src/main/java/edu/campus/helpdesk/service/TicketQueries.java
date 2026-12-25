@@ -25,7 +25,7 @@ public class TicketQueries {
     private static final Comparator<Ticket> NEWEST_FIRST =
             Comparator.comparing(Ticket::getCreatedAt).thenComparing(Ticket::getId).reversed();
     private static final Comparator<Ticket> URGENT_FIRST =
-            Comparator.comparing(Ticket::getPriority).reversed().thenComparing(NEWEST_FIRST);
+            Comparator.comparing(Ticket::getPriority).thenComparing(NEWEST_FIRST);
 
     private final TicketAccess access;
     private final TicketRepository tickets;
@@ -80,7 +80,6 @@ public class TicketQueries {
 
     private List<UserAccount> agentsFor(Ticket ticket) {
         return users.findByRoleOrderByName(Role.AGENT).stream()
-                .filter(UserAccount::isActive)
                 .filter(agent -> !ticket.isAssignedTo(agent.getId()))
                 .toList();
     }

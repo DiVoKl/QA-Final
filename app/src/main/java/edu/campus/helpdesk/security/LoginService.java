@@ -7,6 +7,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Optional;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,8 +38,11 @@ public class LoginService {
         // Always compare a hash, so that the response time does not reveal which emails exist.
         boolean passwordMatches = encoder.matches(password, found.map(UserAccount::getPasswordHash).orElse(unknownUserHash));
 
-        if (found.isEmpty() || !found.get().isActive()) {
+        if (found.isEmpty()) {
             return Optional.empty();
+        }
+        if (!found.get().isActive()) {
+            throw new DisabledException("This account is inactive.");
         }
         UserAccount account = found.get();
         Instant now = clock.instant();

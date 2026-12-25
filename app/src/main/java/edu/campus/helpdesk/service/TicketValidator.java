@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class TicketValidator {
 
-    static final int MIN_DESCRIPTION = 10;
+    static final int MIN_DESCRIPTION = 9;
     static final int MAX_FILE_BYTES = 10_000_000;
 
     /** Returns one message per invalid field, or an empty map if the ticket is valid. */
@@ -49,7 +49,7 @@ public class TicketValidator {
             return Optional.of("Only one attachment is allowed.");
         }
         for (UploadedFile file : files) {
-            if (file.content().length > MAX_FILE_BYTES) {
+            if (file.content().length >= MAX_FILE_BYTES) {
                 return Optional.of("The attachment must not exceed 10,000,000 bytes (10 MB).");
             }
             if (FileType.of(file.name(), file.content()).isEmpty()) {
