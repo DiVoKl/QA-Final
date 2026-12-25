@@ -80,7 +80,6 @@ public class TicketQueries {
 
     private List<UserAccount> agentsFor(Ticket ticket) {
         return users.findByRoleOrderByName(Role.AGENT).stream()
-                .filter(UserAccount::isActive)
                 .filter(agent -> !ticket.isAssignedTo(agent.getId()))
                 .toList();
     }

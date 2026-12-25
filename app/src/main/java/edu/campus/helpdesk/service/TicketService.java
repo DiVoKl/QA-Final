@@ -163,7 +163,7 @@ public class TicketService {
             throw new RuleViolationException("Select an agent.");
         }
         return users.findById(agentId)
-                .filter(UserAccount::isActiveAgent)
+                .filter(account -> account.getRole() == Role.AGENT)
                 .orElseThrow(() -> new RuleViolationException("Only an active agent can be assigned."));
     }
 
